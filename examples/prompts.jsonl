@@ -1,0 +1,5 @@
+{"id": "geo-1", "prompt": "What is the capital of France? Answer with just the city name.", "expected": "Paris", "grader": "contains"}
+{"id": "math-1", "prompt": "What is 17 * 24? Answer with just the number.", "expected": "408", "grader": "numeric"}
+{"id": "sci-1", "prompt": "What is the chemical symbol for water?", "expected": "H2O", "grader": "contains"}
+{"id": "sci-2", "prompt": "What is the largest planet in our solar system?", "expected": "Jupiter", "grader": "contains"}
+{"id": "fmt-1", "prompt": "Reply with exactly the word: ready", "expected": "ready", "grader": "exact"}
