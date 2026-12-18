@@ -13,6 +13,7 @@ import argparse
 import sys
 
 from .client import Endpoint
+from .compare import compare_reports, compare_to_markdown, load_report
 from .report import to_json, to_markdown
 from .runner import load_prompts, run_eval
 
@@ -47,7 +48,10 @@ def mock_transport(url, headers, payload):
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="evalharness")
-    parser.add_argument("prompts", help="prompts .jsonl or .json file")
+    parser.add_argument("prompts", nargs="?",
+                        help="prompts .jsonl or .json file")
+    parser.add_argument("--compare", nargs=2, metavar=("OLD.json", "NEW.json"),
+                        help="diff two saved JSON reports instead of running")
     parser.add_argument("--endpoint", action="append", type=parse_endpoint,
                         default=[], help="name=base_url:model:KEY_ENV (repeatable)")
     parser.add_argument("--mock", action="store_true",
@@ -55,6 +59,18 @@ def main(argv=None) -> int:
     parser.add_argument("--out", help="write Markdown report to this path")
     parser.add_argument("--json-out", help="write JSON report to this path")
     args = parser.parse_args(argv)
+
+    if args.compare:
+        diff = compare_reports(load_report(args.compare[0]),
+                               load_report(args.compare[1]))
+        md = compare_to_markdown(diff)
+        print(md)
+        if args.out:
+            open(args.out, "w").write(md)
+        # Non-zero exit on regressions: usable as a CI gate.
+        return 1 if diff["regressions"] else 0
+    if not args.prompts:
+        parser.error("give a prompts file, or --compare OLD.json NEW.json")
 
     cases = load_prompts(args.prompts)
     if args.mock:

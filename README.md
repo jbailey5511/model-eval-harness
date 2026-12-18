@@ -71,6 +71,19 @@ Notes: requests use `temperature: 0` for reproducibility; a failing endpoint
 records an error per case instead of crashing the run; latency and token
 usage are tracked per result.
 
+## Compare two runs (regression diff)
+
+Save JSON reports over time, then diff them — per-endpoint pass-rate delta
+plus every prompt that flipped pass->fail or fail->pass:
+
+```bash
+python -m evalharness --compare report-old.json report-new.json
+```
+
+Exits non-zero if anything regressed, so it works as a CI gate when you
+swap models or prompts. In code: `compare_reports(load_report(a),
+load_report(b))`.
+
 ## Tests
 
 ```bash

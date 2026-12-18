@@ -1,5 +1,6 @@
 """model-eval-harness: same prompts, many endpoints, deterministic grades."""
 from .client import ChatClient, Endpoint, Result
+from .compare import compare_reports, compare_to_markdown, load_report
 from .graders import grade
 from .report import to_json, to_markdown
 from .runner import PromptCase, load_prompts, run_eval, summarize
@@ -8,5 +9,6 @@ __all__ = [
     "ChatClient", "Endpoint", "Result", "PromptCase",
     "grade", "load_prompts", "run_eval", "summarize",
     "to_json", "to_markdown",
+    "compare_reports", "compare_to_markdown", "load_report",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
