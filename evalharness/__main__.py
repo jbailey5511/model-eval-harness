@@ -19,7 +19,7 @@ from .runner import load_prompts, run_eval
 
 
 def parse_endpoint(spec: str) -> Endpoint:
-    # name=base_url:model:KEY_ENV  (base_url contains ':' — split carefully)
+    # name=base_url:model:KEY_ENV  (base_url contains ':', so split carefully)
     name, rest = spec.split("=", 1)
     parts = rest.rsplit(":", 2)
     if len(parts) != 3:

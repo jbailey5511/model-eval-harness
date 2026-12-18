@@ -1,7 +1,7 @@
 """Deterministic graders.
 
 Every grader is a pure function of (output, expected) -> bool. Same input,
-same verdict, forever — no judge model, no sampling noise. That makes scores
+same verdict, forever. No judge model, no sampling noise. That makes scores
 comparable across models and across time.
 """
 from __future__ import annotations

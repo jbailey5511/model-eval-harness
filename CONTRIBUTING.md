@@ -1,27 +1,30 @@
 # Contributing
 
-Thanks for looking. The harness exists to make model scores reproducible —
-contributions that add noise (unseeded randomness, judge models in the core
-path) will get pushback; contributions that add checkable graders won't.
+The point of this harness is scores you can reproduce. So: new checkable
+graders, yes. Anything that adds randomness or a judge model to the core
+path, probably not.
 
-## Good first contributions
+Things that would help:
 
-- New deterministic graders in `evalharness/graders.py` (e.g. JSON-schema
-  shape, set membership) with tests.
-- Prompt sets for specific skills (math, extraction, instruction-following)
-  under `examples/`.
-- Retry/backoff options for flaky endpoints in `evalharness/client.py`.
+- New deterministic graders in `evalharness/graders.py`, with tests.
+  JSON shape checking and set membership are two obvious gaps.
+- Prompt sets for specific skills under `examples/`. Math, extraction,
+  instruction following, whatever you have.
+- Retry with backoff for flaky endpoints in `evalharness/client.py`.
 
 ## Ground rules
 
-- **Zero dependencies.** Standard library only — a PR that adds a package
-  needs a very good reason.
-- **Tests with every change.** The suite is fully offline/mocked; keep it
-  that way. Run it before pushing:
+No dependencies. Standard library only. If a PR adds a package it needs a
+really good reason.
 
-  ```bash
-  python -m unittest discover -s tests -v
-  ```
+Tests with every change, and keep them offline. The suite mocks the
+network, so there's no excuse for a test that needs a key:
 
-- **No real API keys** in code, tests, or examples — env var names only.
-- Small, focused PRs with a clear description beat big rewrites.
+```bash
+python -m unittest discover -s tests -v
+```
+
+No real API keys anywhere in code, tests, or examples. Env var names only.
+
+Small PRs, please. One thing at a time, with a description that says what
+changed and why.

@@ -35,5 +35,5 @@ def to_markdown(results: list[Result]) -> str:
         lines += ["", "## Failures", ""]
         for r in failures:
             detail = r.error or f"output: {r.output[:160]!r}"
-            lines.append(f"- `{r.endpoint}` / `{r.prompt_id}` — {detail}")
+            lines.append(f"- `{r.endpoint}` / `{r.prompt_id}`: {detail}")
     return "\n".join(lines) + "\n"

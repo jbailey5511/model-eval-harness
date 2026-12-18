@@ -1,25 +1,29 @@
 # model-eval-harness
 
 [![CI](https://github.com/jbailey5511/model-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/jbailey5511/model-eval-harness/actions/workflows/ci.yml)
-Run the same prompt set across any OpenAI-compatible endpoints — OpenAI,
-xAI Grok, OpenRouter, DeepInfra, a local server — grade the answers
-deterministically, and get a JSON + Markdown score report with pass rate,
-latency, and token usage per model.
 
-Zero dependencies. Python 3.10+ standard library only.
+Runs the same set of prompts against a few models and scores the answers.
+Works with anything OpenAI-compatible: OpenAI, xAI Grok, OpenRouter,
+DeepInfra, a local server, whatever. You get a Markdown and JSON report
+with pass rate, latency, and token counts per model.
 
-## Why deterministic grading?
+No dependencies. Python 3.10+, standard library only.
 
-LLM-as-judge is flexible, but it adds a second model's noise, cost, and bias
-to every score — run the same eval twice, get two numbers. For questions with
-a checkable answer (facts, math, formats, extraction), deterministic graders
-(`exact`, `contains`, `regex`, `numeric` with tolerance) give you scores that
-are reproducible, free, and comparable across models and across time. Use
-judges for open-ended quality; use this for everything you can check.
+## Why not just use an LLM judge?
+
+Judges are fine for open-ended stuff. But they add a second model's noise
+to every score, so the same eval run twice gives you two different
+numbers. And you pay for the judge on top of the model you're testing.
+
+Plenty of questions have a checkable answer though. Facts, math, format,
+extraction. For those, a deterministic grader gives the same verdict every
+time, costs nothing, and lets you compare models months apart. That's
+what this does. Graders: `exact`, `contains`, `regex`, and `numeric`
+with a tolerance.
 
 ## Quickstart
 
-Try it with no API key (built-in mock model):
+There's a mock model built in, so you can try it with no API key:
 
 ```bash
 git clone https://github.com/jbailey5511/model-eval-harness
@@ -27,11 +31,11 @@ cd model-eval-harness
 python -m evalharness examples/prompts.jsonl --mock
 ```
 
-Real run — keys are read from the env vars you name, never hard-coded
-(see `.env.example`):
+Real run. Keys come from env vars you name in the endpoint spec, they're
+never hard-coded (see `.env.example`):
 
 ```bash
-export OPENAI_API_KEY=...   # your keys
+export OPENAI_API_KEY=...
 export XAI_API_KEY=...
 
 python -m evalharness examples/prompts.jsonl \
@@ -41,24 +45,24 @@ python -m evalharness examples/prompts.jsonl \
   --out report.md --json-out report.json
 ```
 
-Endpoint format: `name=base_url:model:KEY_ENV_VAR`.
+Endpoint format is `name=base_url:model:KEY_ENV_VAR`.
 
 ## Prompt format
 
-JSONL, one case per line (a JSON list works too):
+JSONL, one case per line. A JSON list works too.
 
 ```json
 {"id": "math-1", "prompt": "What is 17 * 24? Just the number.", "expected": "408", "grader": "numeric"}
 {"id": "geo-1", "prompt": "Capital of France?", "expected": "Paris", "grader": "contains"}
 ```
 
-Graders: `exact` (normalized), `contains`, `regex`, `numeric`
-(first number in the output, relative `tolerance`, default 1%).
+The `numeric` grader takes the first number in the output and checks it
+against `expected` with a relative `tolerance` (default 1%).
 
-## Library use
+## Using it as a library
 
 ```python
-from evalharness import Endpoint, load_prompts, run_eval, summarize
+from evalharness import Endpoint, load_prompts, run_eval
 from evalharness.report import to_markdown
 
 cases = load_prompts("examples/prompts.jsonl")
@@ -67,22 +71,23 @@ results = run_eval(cases, endpoints)
 print(to_markdown(results))
 ```
 
-Notes: requests use `temperature: 0` for reproducibility; a failing endpoint
-records an error per case instead of crashing the run; latency and token
-usage are tracked per result.
+Requests go out at `temperature: 0`. If an endpoint errors on a case, that
+case gets recorded as an error and the run keeps going instead of
+crashing halfway through.
 
-## Compare two runs (regression diff)
+## Comparing two runs
 
-Save JSON reports over time, then diff them — per-endpoint pass-rate delta
-plus every prompt that flipped pass->fail or fail->pass:
+If you save the JSON reports, you can diff two of them later:
 
 ```bash
 python -m evalharness --compare report-old.json report-new.json
 ```
 
-Exits non-zero if anything regressed, so it works as a CI gate when you
-swap models or prompts. In code: `compare_reports(load_report(a),
-load_report(b))`.
+You get the pass rate change per endpoint and a list of every prompt that
+flipped, pass to fail or fail to pass. It exits non-zero if anything
+regressed, so you can put it in CI when you swap models or edit prompts.
+
+In code: `compare_reports(load_report(a), load_report(b))`.
 
 ## Tests
 

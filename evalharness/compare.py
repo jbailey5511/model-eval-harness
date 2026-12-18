@@ -1,7 +1,7 @@
 """Compare two saved eval reports (the JSON written by --json-out).
 
 The point of deterministic grading is that scores are comparable across
-time: this turns "did the new model regress?" into a per-prompt diff —
+time. This turns "did the new model regress?" into a per-prompt diff:
 which cases flipped pass->fail or fail->pass, and how each endpoint's
 pass rate and latency moved.
 """
@@ -68,9 +68,9 @@ def compare_to_markdown(diff: dict) -> str:
     ]
     for name, e in diff["endpoints"].items():
         def pct(v):
-            return f"{v:.1%}" if v is not None else "—"
+            return f"{v:.1%}" if v is not None else "n/a"
         delta = (f"{e['pass_rate_delta']:+.1%}"
-                 if e["pass_rate_delta"] is not None else "—")
+                 if e["pass_rate_delta"] is not None else "n/a")
         lines.append(
             f"| {name} | {pct(e['old_pass_rate'])} -> {pct(e['new_pass_rate'])} "
             f"| {delta} | {e['old_mean_latency_s']}s -> "
@@ -82,7 +82,7 @@ def compare_to_markdown(diff: dict) -> str:
         if flips:
             for f in flips:
                 detail = f["new_error"] or f"output: {f['new_output']!r}"
-                lines.append(f"- `{f['endpoint']}` / `{f['prompt_id']}` — {detail}")
+                lines.append(f"- `{f['endpoint']}` / `{f['prompt_id']}`: {detail}")
         else:
             lines.append("None.")
     if diff["only_in_old"] or diff["only_in_new"]:
