@@ -1,5 +1,6 @@
 # model-eval-harness
 
+[![CI](https://github.com/jbailey5511/model-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/jbailey5511/model-eval-harness/actions/workflows/ci.yml)
 Run the same prompt set across any OpenAI-compatible endpoints — OpenAI,
 xAI Grok, OpenRouter, DeepInfra, a local server — grade the answers
 deterministically, and get a JSON + Markdown score report with pass rate,
