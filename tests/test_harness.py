@@ -75,6 +75,29 @@ class TestRunEval(unittest.TestCase):
         self.assertEqual(len(cases), 5)
         self.assertEqual(cases[1].grader, "numeric")
 
+    def test_load_prompts_rejects_bad_rows_early(self):
+        import os, tempfile
+        bad_files = [
+            ('{"id": "a", "prompt": "p", "expected": "e", "grader": "nope"}\n',
+             "unknown grader"),
+            ('{"id": "a", "prompt": "p", "expected": "e"}\n'
+             '{"id": "a", "prompt": "q", "expected": "f"}\n',
+             "duplicate id"),
+            ('{"id": "a", "prompt": "p"}\n', "missing 'expected'"),
+            ('not json\n', "not valid JSON"),
+        ]
+        for content, message in bad_files:
+            with tempfile.NamedTemporaryFile(
+                    "w", suffix=".jsonl", delete=False) as fh:
+                fh.write(content)
+                path = fh.name
+            try:
+                with self.assertRaises(ValueError) as ctx:
+                    load_prompts(path)
+                self.assertIn(message, str(ctx.exception))
+            finally:
+                os.unlink(path)
+
 
 if __name__ == "__main__":
     unittest.main()

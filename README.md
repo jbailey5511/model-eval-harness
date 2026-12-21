@@ -56,6 +56,10 @@ JSONL, one case per line. A JSON list works too.
 {"id": "geo-1", "prompt": "Capital of France?", "expected": "Paris", "grader": "contains"}
 ```
 
+Prompt files are checked when they load. An unknown grader, a
+missing field, or a duplicated id fails right away with the line
+to fix, instead of halfway through a run.
+
 The `numeric` grader takes the first number in the output and checks it
 against `expected` with a relative `tolerance` (default 1%).
 

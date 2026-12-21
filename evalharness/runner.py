@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .client import ChatClient, Endpoint, Result, Transport, http_transport
-from .graders import grade
+from .graders import GRADERS, grade
 
 
 @dataclass
@@ -19,22 +19,53 @@ class PromptCase:
 
 
 def load_prompts(path: str | Path) -> list[PromptCase]:
-    """Load .jsonl (one case per line) or .json (list of cases)."""
+    """Load .jsonl (one case per line) or .json (list of cases).
+
+    Bad rows fail here, before any endpoint gets called. A typo in a
+    grader name or a duplicated id would otherwise show up halfway
+    through a run, or worse, quietly skew the comparison between runs.
+    """
     text = Path(path).read_text()
     if str(path).endswith(".jsonl"):
-        rows = [json.loads(line) for line in text.splitlines() if line.strip()]
+        rows = []
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path} line {lineno}: not valid JSON") from exc
     else:
         rows = json.loads(text)
-    return [
-        PromptCase(
-            id=str(r.get("id") or i),
+        if not isinstance(rows, list):
+            raise ValueError(f"{path}: expected a JSON list of cases")
+    cases: list[PromptCase] = []
+    seen: set[str] = set()
+    for i, r in enumerate(rows):
+        where = f"{path} case {i + 1}"
+        if not isinstance(r, dict):
+            raise ValueError(f"{where}: expected an object")
+        for field_name in ("prompt", "expected"):
+            if field_name not in r:
+                raise ValueError(f"{where}: missing {field_name!r}")
+        grader = r.get("grader", "contains")
+        if grader not in GRADERS:
+            raise ValueError(
+                f"{where}: unknown grader {grader!r}, "
+                f"choose from {sorted(GRADERS)}"
+            )
+        case_id = str(r.get("id") or i)
+        if case_id in seen:
+            raise ValueError(f"{where}: duplicate id {case_id!r}")
+        seen.add(case_id)
+        cases.append(PromptCase(
+            id=case_id,
             prompt=r["prompt"],
             expected=str(r["expected"]),
-            grader=r.get("grader", "contains"),
+            grader=grader,
             tolerance=float(r.get("tolerance", 0.01)),
-        )
-        for i, r in enumerate(rows)
-    ]
+        ))
+    return cases
 
 
 def run_eval(
