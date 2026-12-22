@@ -54,7 +54,7 @@ class TestCompare(unittest.TestCase):
 
     def test_markdown_mentions_regression(self):
         md = compare_to_markdown(compare_reports(OLD, NEW))
-        self.assertIn("Regressions (pass -> fail) (1)", md)
+        self.assertIn("## Regressions (1)", md)
         self.assertIn("`grok` / `b`", md)
 
     def test_load_report_round_trip_and_validation(self):
