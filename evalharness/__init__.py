@@ -11,4 +11,4 @@ __all__ = [
     "to_json", "to_markdown",
     "compare_reports", "compare_to_markdown", "load_report",
 ]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

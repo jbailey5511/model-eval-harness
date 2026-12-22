@@ -1,5 +1,9 @@
-{"id": "geo-1", "prompt": "What is the capital of France? Answer with just the city name.", "expected": "Paris", "grader": "contains"}
-{"id": "math-1", "prompt": "What is 17 * 24? Answer with just the number.", "expected": "408", "grader": "numeric"}
-{"id": "sci-1", "prompt": "What is the chemical symbol for water?", "expected": "H2O", "grader": "contains"}
-{"id": "sci-2", "prompt": "What is the largest planet in our solar system?", "expected": "Jupiter", "grader": "contains"}
-{"id": "fmt-1", "prompt": "Reply with exactly the word: ready", "expected": "ready", "grader": "exact"}
+# Sample prompt set. Lines starting with # are comments.
+{"id": "geo-1", "category": "geography", "prompt": "What is the capital of France? Answer with just the city name.", "expected": "Paris", "grader": "contains"}
+{"id": "math-1", "category": "math", "prompt": "What is 17 * 24? Answer with just the number.", "expected": "408", "grader": "numeric"}
+{"id": "math-2", "category": "math", "prompt": "Show your work, then give the final answer. What is 17 * 24?", "expected": "408", "grader": "numeric_last"}
+{"id": "sci-1", "category": "science", "prompt": "What is the chemical symbol for water?", "expected": "H2O", "grader": "contains"}
+{"id": "sci-2", "category": "science", "prompt": "What is the largest planet in our solar system?", "expected": "Jupiter", "grader": "contains"}
+{"id": "fmt-1", "category": "format", "prompt": "Reply with exactly the word: ready", "expected": "ready", "grader": "exact"}
+{"id": "fmt-2", "category": "format", "prompt": "Is the sky blue? Answer yes or no.", "expected": "yes|yeah|yep", "grader": "one_of"}
+{"id": "ext-1", "category": "extraction", "prompt": "Extract the city and country from this text as JSON: 'She moved to Paris, France in 2020.'", "expected": {"city": "Paris", "country": "France"}, "grader": "json"}

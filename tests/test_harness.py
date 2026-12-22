@@ -72,7 +72,7 @@ class TestRunEval(unittest.TestCase):
         import os
         path = os.path.join(os.path.dirname(__file__), "..", "examples", "prompts.jsonl")
         cases = load_prompts(path)
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 8)
         self.assertEqual(cases[1].grader, "numeric")
 
     def test_load_prompts_rejects_bad_rows_early(self):

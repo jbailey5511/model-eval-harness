@@ -60,6 +60,7 @@ def mock_transport(url, headers, payload):
     """Deterministic fake model: answers a few sample prompts, else echoes."""
     prompt = payload["messages"][-1]["content"].lower()
     answers = [
+        ("show your work", "17 times 20 is 340, plus 68. The answer is 408."),
         ("capital of france", "Paris"),
         ("17 * 24", "408"),
         ("chemical symbol for water", "H2O"),
@@ -67,7 +68,6 @@ def mock_transport(url, headers, payload):
         ("exactly the word", "ready"),
         ("extract the city", '{"city": "Paris", "country": "France"}'),
         ("yes or no", "yes"),
-        ("show your work", "17 times 20 is 340, plus 68. The answer is 408."),
     ]
     text = next((a for k, a in answers if k in prompt), "I don't know.")
     return {

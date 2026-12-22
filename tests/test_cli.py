@@ -59,7 +59,7 @@ class TestCli(unittest.TestCase):
         code, out, _ = run_cli([PROMPTS, "--mock", "--only", "math",
                                 "--quiet"])
         self.assertEqual(code, 0)
-        self.assertIn("1/1", out)
+        self.assertIn("2/2", out)
         code, _, err = run_cli([PROMPTS, "--mock", "--only", "zzz"])
         self.assertEqual(code, 2)
 

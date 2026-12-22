@@ -6,11 +6,12 @@ path, probably not.
 
 Things that would help:
 
-- New deterministic graders in `evalharness/graders.py`, with tests.
-  JSON shape checking and set membership are two obvious gaps.
+- New deterministic graders in `evalharness/graders.py`, with tests and
+  a `validate_expected` check so bad prompt files fail at load time.
 - Prompt sets for specific skills under `examples/`. Math, extraction,
   instruction following, whatever you have.
-- Retry with backoff for flaky endpoints in `evalharness/client.py`.
+- Provider quirks. If some OpenAI-compatible endpoint returns a shape
+  the client chokes on, a failing test case is the best bug report.
 
 ## Ground rules
 
