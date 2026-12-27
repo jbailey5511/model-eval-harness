@@ -33,6 +33,10 @@ class TestNewGraders(unittest.TestCase):
         self.assertTrue(grade("numeric_last", output, "408"))
         self.assertFalse(grade("numeric", output, "408"))
 
+    def test_numeric_leading_dot_decimal(self):
+        self.assertTrue(grade("numeric", "the answer is .5", "0.5"))
+        self.assertFalse(grade("numeric", "the answer is .5", "5"))
+
     def test_numeric_unicode_minus_and_commas(self):
         self.assertTrue(grade("numeric", "the result is \u22125", "-5"))
         self.assertTrue(grade("numeric", "about 1,250 total", "1250"))

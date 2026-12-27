@@ -25,8 +25,16 @@ def load_report(path: str | Path) -> dict:
 
 
 def _index(report: dict) -> dict[tuple[str, str, int], dict]:
-    return {(r["endpoint"], r["prompt_id"], r.get("repeat", 0)): r
-            for r in report["results"]}
+    index = {}
+    for row in report["results"]:
+        key = (row["endpoint"], row["prompt_id"], row.get("repeat", 0))
+        if key in index:
+            # Two rows for one case would silently drop one verdict and
+            # could hide a regression, so refuse the report instead.
+            raise ValueError(
+                f"duplicate result for {key[0]}/{key[1]} repeat {key[2]}")
+        index[key] = row
+    return index
 
 
 def _verdict(row: dict) -> str:
@@ -108,7 +116,7 @@ def compare_to_markdown(diff: dict) -> str:
             return f"{v}s" if v is not None else "n/a"
 
         def money(v):
-            return f"${v:.4f}" if v else "n/a"
+            return f"${v:.4f}" if v is not None else "n/a"
 
         delta = (f"{e['pass_rate_delta']:+.1%}"
                  if e["pass_rate_delta"] is not None else "n/a")

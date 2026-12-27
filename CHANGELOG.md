@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The numeric graders now read leading-dot decimals, so ".5" grades as
+  0.5 instead of 5.
+- Comparing reports refuses duplicate result rows for the same case
+  instead of silently dropping one verdict, and a real $0.0000 cost
+  shows as $0.0000 instead of n/a.
+
 ## 0.3.0
 
 - New graders: `json` (expected shape inside the output, extra keys

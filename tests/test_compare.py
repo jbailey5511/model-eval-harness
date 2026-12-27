@@ -57,6 +57,19 @@ class TestCompare(unittest.TestCase):
         self.assertIn("## Regressions (1)", md)
         self.assertIn("`grok` / `b`", md)
 
+    def test_duplicate_result_rows_raise(self):
+        dup = report([("grok", "a", True), ("grok", "a", False)])
+        with self.assertRaises(ValueError):
+            compare_reports(dup, OLD)
+
+    def test_zero_cost_is_shown_not_na(self):
+        old = report([("grok", "a", True)])
+        old["summary"]["grok"]["cost_usd"] = 0.0
+        new = report([("grok", "a", True)])
+        new["summary"]["grok"]["cost_usd"] = 0.0
+        md = compare_to_markdown(compare_reports(old, new))
+        self.assertIn("$0.0000 to $0.0000", md)
+
     def test_load_report_round_trip_and_validation(self):
         with tempfile.NamedTemporaryFile(
                 "w", suffix=".json", delete=False) as fh:

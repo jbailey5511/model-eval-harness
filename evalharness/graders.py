@@ -54,7 +54,8 @@ def regex(output: str, pattern: str) -> bool:
     return re.search(pattern, output, re.IGNORECASE | re.DOTALL) is not None
 
 
-_NUMBER = re.compile(r"-?\d[\d,]*\.?\d*(?:[eE][-+]?\d+)?")
+_NUMBER = re.compile(
+    r"-?(?:\d[\d,]*\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 
 
 def _numbers(text: str) -> list[float]:
