@@ -35,6 +35,11 @@ class TestParsing(unittest.TestCase):
         import argparse
         with self.assertRaises(argparse.ArgumentTypeError):
             parse_price("grok=cheap")
+        # float() accepts these spellings and neither is negative, so
+        # they used to reach the report as NaN or infinite costs.
+        for spec in ("grok=nan,10", "grok=2,inf", "grok=-1,10"):
+            with self.assertRaises(argparse.ArgumentTypeError, msg=spec):
+                parse_price(spec)
 
 
 class TestCli(unittest.TestCase):

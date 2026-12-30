@@ -87,12 +87,19 @@ def load_prompts(path: str | Path) -> list[PromptCase]:
         problem = validate_expected(grader, expected)
         if problem:
             raise ValueError(f"{where}: {problem}")
+        raw_tolerance = r.get("tolerance", 0.01)
+        if isinstance(raw_tolerance, bool):
+            raise ValueError(f"{where}: tolerance must be a number")
         try:
-            tolerance = float(r.get("tolerance", 0.01))
+            tolerance = float(raw_tolerance)
         except (TypeError, ValueError):
             raise ValueError(f"{where}: tolerance must be a number") from None
-        if tolerance < 0:
-            raise ValueError(f"{where}: tolerance must not be negative")
+        # JSON files can carry NaN and Infinity, and float() accepts
+        # them as strings too. Either one would silently decide every
+        # numeric case before the model answers.
+        if not math.isfinite(tolerance) or tolerance < 0:
+            raise ValueError(
+                f"{where}: tolerance must be finite and not negative")
         case_id = str(r.get("id") or i)
         if case_id in seen:
             raise ValueError(f"{where}: duplicate id {case_id!r}")

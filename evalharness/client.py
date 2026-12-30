@@ -11,6 +11,7 @@ model fails straight away, because retrying it would just waste time.
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
 import urllib.error
@@ -84,6 +85,15 @@ class Endpoint:
     # just show tokens. Set them and reports include what the run cost.
     price_in_per_m: float = 0.0
     price_out_per_m: float = 0.0
+
+    def __post_init__(self) -> None:
+        for label, price in (("price_in_per_m", self.price_in_per_m),
+                             ("price_out_per_m", self.price_out_per_m)):
+            if (isinstance(price, bool)
+                    or not isinstance(price, (int, float))
+                    or not math.isfinite(price) or price < 0):
+                raise ValueError(
+                    f"{label} must be a finite number, 0 or more")
 
     @property
     def api_key(self) -> str:

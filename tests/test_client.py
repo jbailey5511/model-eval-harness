@@ -113,6 +113,14 @@ class TestClientOptions(unittest.TestCase):
         # 10 input tokens at $2/M plus 2 output tokens at $10/M
         self.assertAlmostEqual(result.cost_usd, 0.00004)
 
+    def test_endpoint_prices_must_be_finite(self):
+        for kwargs in ({"price_in_per_m": float("nan")},
+                       {"price_out_per_m": float("inf")},
+                       {"price_in_per_m": -1.0}):
+            with self.assertRaises(ValueError, msg=str(kwargs)):
+                Endpoint("mock", "https://mock.invalid/v1", "mock-1",
+                         **kwargs)
+
     def test_unpriced_endpoint_costs_zero(self):
         result = ChatClient(self.endpoint,
                             transport=ok_transport()).complete("hi")

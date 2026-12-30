@@ -10,6 +10,7 @@ Real run (keys come from env vars named in --endpoint):
         --out report.md --json-out report.json
 """
 import argparse
+import math
 import re
 import sys
 
@@ -51,6 +52,8 @@ def parse_price(spec: str) -> tuple[str, float, float]:
         raise argparse.ArgumentTypeError(
             f"price must be name=input_per_m,output_per_m, got {spec!r}"
         ) from None
+    if not (math.isfinite(price_in) and math.isfinite(price_out)):
+        raise argparse.ArgumentTypeError("prices must be finite numbers")
     if price_in < 0 or price_out < 0:
         raise argparse.ArgumentTypeError("prices must not be negative")
     return name, price_in, price_out

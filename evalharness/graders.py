@@ -17,6 +17,7 @@ Graders:
 from __future__ import annotations
 
 import json
+import math
 import re
 import unicodedata
 
@@ -201,6 +202,12 @@ def validate_expected(kind: str, expected: str) -> str | None:
 
 
 def grade(kind: str, output: str, expected: str, tolerance: float = 0.01) -> bool:
+    # A NaN tolerance fails every numeric case and an infinite one
+    # passes every case. Both look like model results, so refuse them.
+    if (isinstance(tolerance, bool)
+            or not isinstance(tolerance, (int, float))
+            or not math.isfinite(tolerance) or tolerance < 0):
+        raise ValueError("tolerance must be a finite number, 0 or more")
     if kind not in GRADERS:
         raise ValueError(f"unknown grader {kind!r}; choose from {sorted(GRADERS)}")
     if kind in TOLERANCE_GRADERS:

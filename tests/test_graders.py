@@ -104,6 +104,20 @@ class TestLoadValidation(unittest.TestCase):
             load_text('{"prompt": "p", "expected": "1", '
                       '"grader": "numeric", "tolerance": -1}\n')
 
+    def test_non_finite_tolerance_fails_at_load(self):
+        # NaN fails every numeric case and Infinity passes them all,
+        # so both have to stop at load time, in either spelling.
+        for raw in ("NaN", "Infinity", '"nan"', '"inf"', "true"):
+            with self.assertRaises(ValueError, msg=raw):
+                load_text('{"prompt": "p", "expected": "1", '
+                          '"grader": "numeric", "tolerance": '
+                          + raw + '}\n')
+
+    def test_grade_rejects_non_finite_tolerance(self):
+        for bad in (float("nan"), float("inf"), -0.5):
+            with self.assertRaises(ValueError):
+                grade("numeric", "408", "408", tolerance=bad)
+
     def test_json_expected_as_real_json_and_category(self):
         cases = load_text(
             '{"id": "x", "prompt": "p", "category": "extract", '

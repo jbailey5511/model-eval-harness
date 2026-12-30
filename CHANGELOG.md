@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Non-finite numbers are refused instead of quietly deciding results:
+  a NaN or infinite tolerance in a prompt file, passed to `grade()`,
+  or given as a `--price` now fails with a clear error. Endpoint
+  prices are validated the same way. A NaN tolerance used to fail
+  every numeric case and an infinite one passed them all.
 - The numeric graders now read leading-dot decimals, so ".5" grades as
   0.5 instead of 5.
 - Comparing reports refuses duplicate result rows for the same case
