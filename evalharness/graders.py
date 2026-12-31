@@ -97,26 +97,40 @@ def numeric_last(output: str, expected: str, tolerance: float = 0.01) -> bool:
     return _numeric(output, expected, tolerance, last=True)
 
 
-def _extract_json(text: str):
-    """Pull a JSON value out of model output.
+def _extract_json_values(text: str) -> list:
+    """Pull every top level JSON value out of model output, in order.
 
-    Tries the whole output first, then a fenced code block, then the
-    outermost {...} or [...] span. Returns None if nothing parses.
+    The whole output counts when it parses on its own. Otherwise each
+    '{' or '[' starts a parse attempt, and a value that parses is
+    skipped over so nested objects do not count as separate answers.
+    Stray braces in prose, like a "{draft}" note before the real
+    answer, fail their attempt and the scan moves past them.
     """
-    candidates = [text.strip()]
-    fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL)
-    if fenced:
-        candidates.append(fenced.group(1).strip())
-    for opener, closer in (("{", "}"), ("[", "]")):
-        start, end = text.find(opener), text.rfind(closer)
-        if 0 <= start < end:
-            candidates.append(text[start:end + 1])
-    for candidate in candidates:
-        try:
-            return json.loads(candidate)
-        except (json.JSONDecodeError, ValueError):
+    try:
+        return [json.loads(text.strip())]
+    except (json.JSONDecodeError, ValueError):
+        pass
+    decoder = json.JSONDecoder()
+    values = []
+    index = 0
+    while index < len(text):
+        if text[index] not in "{[":
+            index += 1
             continue
-    return None
+        try:
+            value, end = decoder.raw_decode(text, index)
+        except (json.JSONDecodeError, ValueError):
+            index += 1
+            continue
+        values.append(value)
+        index = end
+    return values
+
+
+def _extract_json(text: str):
+    """First JSON value in the output, or None if nothing parses."""
+    values = _extract_json_values(text)
+    return values[0] if values else None
 
 
 def _is_subset(got, want) -> bool:
@@ -154,8 +168,9 @@ def json_subset(output: str, expected: str) -> bool:
         want = json.loads(expected)
     except (json.JSONDecodeError, ValueError):
         return False
-    got = _extract_json(output)
-    return got is not None and _is_subset(got, want)
+    # Any top level JSON value in the output may be the answer, so a
+    # corrected second object still counts.
+    return any(_is_subset(got, want) for got in _extract_json_values(output))
 
 
 GRADERS = {

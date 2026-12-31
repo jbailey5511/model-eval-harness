@@ -59,6 +59,19 @@ class TestNewGraders(unittest.TestCase):
         self.assertFalse(grade("json", "Paris", expected))
         self.assertFalse(grade("json", "not json at all", expected))
 
+    def test_json_subset_skips_stray_braces_and_earlier_objects(self):
+        expected = '{"city": "Paris"}'
+        # Braces in prose before the answer are not JSON.
+        self.assertTrue(grade(
+            "json", 'Sure! {draft} final: {"city": "Paris"}', expected))
+        # A corrected second object counts, not just the first one.
+        self.assertTrue(grade(
+            "json", '{"city": "London"} corrected: {"city": "Paris"}',
+            expected))
+        # A nested object is part of its parent answer, not its own.
+        self.assertFalse(grade(
+            "json", '{"result": {"city": "Paris"}}', expected))
+
     def test_json_nested_and_numbers(self):
         expected = '{"items": [1, 2], "meta": {"ok": true}}'
         self.assertTrue(grade(
